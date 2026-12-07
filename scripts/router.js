@@ -1,4 +1,5 @@
 import { canPrefetchImages, galleryImageSource } from '/scripts/utils.js'
+import { setupModalScroll } from '/scripts/modalScroll.js'
 
 function removeMathTabIndex(el) {
   el.querySelectorAll('mjx-container[tabindex]').forEach(m => m.removeAttribute('tabindex'))
@@ -57,6 +58,7 @@ function setupModal() {
   const modalTitle = document.getElementById('modal-title')
   const modalDescription = document.getElementById('modal-description')
   if (!modalImage || !modalTitle || !modalDescription) return
+  const modalScroll = setupModalScroll(modal)
 
   const prevBtn = modal.querySelector('.modal-prev')
   const nextBtn = modal.querySelector('.modal-next')
@@ -86,6 +88,7 @@ function setupModal() {
   phoneLayout.addEventListener('change', updateArtworkSize)
   window._modalCleanup = () => {
     cancelPendingImages()
+    modalScroll.destroy()
     phoneLayout.removeEventListener('change', updateArtworkSize)
   }
 
@@ -129,6 +132,7 @@ function setupModal() {
 
   function closeModal() {
     cancelPendingImages()
+    modalScroll.unlock()
     modal.style.display = 'none'
     modalImage.removeAttribute('src')
     modalTitle.innerHTML = ''
@@ -137,7 +141,7 @@ function setupModal() {
     if (prevBtn) prevBtn.style.display = 'none'
     if (nextBtn) nextBtn.style.display = 'none'
     // Return focus to the element that triggered the modal
-    lastFocusedElement?.focus()
+    lastFocusedElement?.focus({ preventScroll: true })
   }
 
   function showItem(index, dir) {
@@ -229,6 +233,7 @@ function setupModal() {
     playlist = null
     modalContent?.classList.remove('modal-carousel')
     modal.style.display = 'flex'
+    modalScroll.lock()
     modalImage.src = fullImage
     modalImage.alt = title
     modalTitle.innerHTML = title
@@ -238,7 +243,7 @@ function setupModal() {
     if (window.MathJax?.typesetPromise) MathJax.typesetPromise([modalDescription]).then(() => removeMathTabIndex(modalDescription)).catch(console.error)
     // Move focus into the modal for keyboard/screen-reader users.
     // Focusing the backdrop (not .close) avoids a visible focus ring on open.
-    modal.focus()
+    modal.focus({ preventScroll: true })
   }
 
   // Gallery carousel modal
@@ -249,12 +254,13 @@ function setupModal() {
     playlistIndex = startIndex
     modalContent?.classList.add('modal-carousel')
     modal.style.display = 'flex'
+    modalScroll.lock()
     if (prevBtn) prevBtn.style.display = 'flex'
     if (nextBtn) nextBtn.style.display = 'flex'
     showItem(playlistIndex, 0)
     // Move focus into the modal for keyboard/screen-reader users.
     // Focusing the backdrop (not .close) avoids a visible focus ring on open.
-    modal.focus()
+    modal.focus({ preventScroll: true })
   }
 
   // Escape / arrow keys — replace handler each time so it closes over current navigate/closeModal

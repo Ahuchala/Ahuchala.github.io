@@ -9,6 +9,7 @@ const SHELL_URLS = [
   '/scripts.js',
   '/scripts/main.js',
   '/scripts/router.js',
+  '/scripts/modalScroll.js',
   '/components/setComponents.js',
   '/components/header.js',
   '/components/footer.js',

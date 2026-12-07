@@ -724,6 +724,10 @@ main {
 }
 .modal:focus { outline: none; }
 
+.modal, .modal-content, .modal-text {
+  overscroll-behavior: contain;
+}
+
 .modal .close {
   position: absolute;
   top: 12px;
