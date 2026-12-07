@@ -1,3 +1,5 @@
+import { canPrefetchImages, galleryImageSource } from '/scripts/utils.js'
+
 function removeMathTabIndex(el) {
   el.querySelectorAll('mjx-container[tabindex]').forEach(m => m.removeAttribute('tabindex'))
 }
@@ -45,61 +47,8 @@ function updateActiveNav(path) {
   })
 }
 
-// ── Idle-time image prefetch for open gallery carousels ──────────────────────
-// Tracks the active idle callback and which indices have already been kicked off.
-let _idleHandle = null
-let _idlePreloaded = new Set()
-
-function cancelIdlePrefetch() {
-  if (_idleHandle === null) return
-  if (typeof cancelIdleCallback !== 'undefined') cancelIdleCallback(_idleHandle)
-  _idleHandle = null
-}
-
-// Prefetches every full image in `items` using browser idle time, spiraling
-// outward from `fromIndex`. Adjacent images (+/-1) are already handled by the
-// 300 ms setTimeout inside showItem(), so they're seeded into _idlePreloaded
-// to avoid duplicate requests.
-function startIdlePrefetch(items, fromIndex) {
-  cancelIdlePrefetch()
-  if (!items || items.length <= 3 || typeof requestIdleCallback === 'undefined') return
-
-  // Mark current + adjacent as already handled so idle fetch skips them.
-  ;[-1, 0, 1].forEach(o => {
-    _idlePreloaded.add(((fromIndex + o) % items.length + items.length) % items.length)
-  })
-
-  // Build a queue spiraling outward: [+2, -2, +3, -3, …]
-  const queue = []
-  const queued = new Set()
-  for (let offset = 2; offset < items.length; offset++) {
-    const fwd = (fromIndex + offset) % items.length
-    const bwd = ((fromIndex - offset) % items.length + items.length) % items.length
-    if (!_idlePreloaded.has(fwd) && !queued.has(fwd)) { queued.add(fwd); queue.push(fwd) }
-    if (!_idlePreloaded.has(bwd) && !queued.has(bwd)) { queued.add(bwd); queue.push(bwd) }
-  }
-  if (queue.length === 0) return
-
-  function prefetchNext(deadline) {
-    while ((deadline.timeRemaining() > 8 || deadline.didTimeout) && queue.length > 0) {
-      const idx = queue.shift()
-      if (!_idlePreloaded.has(idx) && items[idx]?.full) {
-        _idlePreloaded.add(idx)
-        const p = new Image()
-        p.fetchPriority = 'low'
-        p.src = items[idx].full
-      }
-    }
-    _idleHandle = queue.length > 0
-      ? requestIdleCallback(prefetchNext, { timeout: 8000 })
-      : null
-  }
-
-  _idleHandle = requestIdleCallback(prefetchNext, { timeout: 8000 })
-}
-
 function setupModal() {
-  cancelIdlePrefetch() // stop any prior idle prefetch when navigating to a new page
+  window._modalCleanup?.()
 
   const modal = document.getElementById('image-modal')
   if (!modal) return
@@ -117,6 +66,53 @@ function setupModal() {
   let transitioning = false
 
   let lastFocusedElement = null
+  let neighborTimer = null
+  let transitionTimer = null
+
+  function cancelPendingImages() {
+    clearTimeout(neighborTimer)
+    clearTimeout(transitionTimer)
+    modalImage.onload = null
+    transitioning = false
+    modalImage.classList.remove('modal-exit-left', 'modal-exit-right', 'modal-enter-left', 'modal-enter-right')
+  }
+  const phoneLayout = window.matchMedia('(max-width: 768px)')
+  const updateArtworkSize = () => {
+    if (playlist && modal.style.display === 'flex') {
+      cancelPendingImages()
+      showItem(playlistIndex, 0)
+    }
+  }
+  phoneLayout.addEventListener('change', updateArtworkSize)
+  window._modalCleanup = () => {
+    cancelPendingImages()
+    phoneLayout.removeEventListener('change', updateArtworkSize)
+  }
+
+  // CPU idle time does not imply spare network capacity. Only warm nearby
+  // images on hover-capable devices, after the selected artwork has loaded.
+  function setArtwork(item, index) {
+    modalImage.onload = () => {
+      modalImage.onload = null
+      if (!canPrefetchImages()) return
+      neighborTimer = setTimeout(() => {
+        if (!playlist || playlist[index] !== item || playlistIndex !== index) return
+        for (const offset of [-1, 1]) {
+          const neighbor = playlist[(index + offset + playlist.length) % playlist.length]
+          if (neighbor && neighbor !== item) {
+            const image = new Image()
+            image.fetchPriority = 'low'
+            image.src = galleryImageSource(neighbor)
+          }
+        }
+      }, 300)
+    }
+    modalImage.fetchPriority = 'high'
+    modalImage.decoding = 'async'
+    modalImage.src = galleryImageSource(item)
+    modalImage.alt = item.title
+    if (modalImage.complete && modalImage.naturalWidth) modalImage.onload?.()
+  }
 
   // Scan description HTML for quoted strings that match a gallery title in the
   // current playlist, and wrap them in a <button> that jumps the carousel there.
@@ -132,12 +128,12 @@ function setupModal() {
   }
 
   function closeModal() {
+    cancelPendingImages()
     modal.style.display = 'none'
-    modalImage.src = ''
+    modalImage.removeAttribute('src')
     modalTitle.innerHTML = ''
     modalDescription.innerHTML = ''
     playlist = null
-    cancelIdlePrefetch()
     if (prevBtn) prevBtn.style.display = 'none'
     if (nextBtn) nextBtn.style.display = 'none'
     // Return focus to the element that triggered the modal
@@ -149,30 +145,21 @@ function setupModal() {
     const item = playlist[index]
     const reduceMotion = document.documentElement.classList.contains('reduce-motion')
 
-    const originalLink = item.original
-      ? `<p><a href="${item.original}" target="_blank" rel="noopener noreferrer" class="original-link">↗ View full resolution</a></p>`
+    const original = item.original || (item.mobile ? item.full : null)
+    const originalLink = original
+      ? `<p><a href="${original}" target="_blank" rel="noopener noreferrer" class="original-link">↗ View full resolution</a></p>`
       : ''
 
-    // Preload adjacent images at low priority after a brief delay
-    setTimeout(() => {
-      [-1, 1].forEach(offset => {
-        const neighbor = playlist[index + offset]
-        if (neighbor?.full) {
-          const p = new Image()
-          p.fetchPriority = 'low'
-          p.src = neighbor.full
-        }
-      })
-    }, 300)
+    clearTimeout(neighborTimer)
+    modalImage.onload = null
 
     if (!reduceMotion && dir !== 0) {
       const exitCls  = dir > 0 ? 'modal-exit-left'  : 'modal-exit-right'
       const enterCls = dir > 0 ? 'modal-enter-right' : 'modal-enter-left'
       modalImage.classList.add(exitCls)
-      setTimeout(() => {
+      transitionTimer = setTimeout(() => {
         modalImage.classList.remove(exitCls)
-        modalImage.src = item.full
-        modalImage.alt = item.title
+        setArtwork(item, index)
         modalTitle.innerHTML = item.title
         modalDescription.innerHTML = linkifyDescRefs(item.description + originalLink)
         if (window.MathJax?.typesetPromise) MathJax.typesetPromise([modalDescription]).then(() => removeMathTabIndex(modalDescription)).catch(console.error)
@@ -181,8 +168,7 @@ function setupModal() {
         transitioning = false
       }, 200)
     } else {
-      modalImage.src = item.full
-      modalImage.alt = item.title
+      setArtwork(item, index)
       modalTitle.innerHTML = item.title
       modalDescription.innerHTML = linkifyDescRefs(item.description + originalLink)
       if (window.MathJax?.typesetPromise) MathJax.typesetPromise([modalDescription]).then(() => removeMathTabIndex(modalDescription)).catch(console.error)
@@ -238,6 +224,7 @@ function setupModal() {
 
   // Single-image modal (research, OEIS, etc.)
   window._openModal = (fullImage, title, description) => {
+    cancelPendingImages()
     lastFocusedElement = document.activeElement
     playlist = null
     modalContent?.classList.remove('modal-carousel')
@@ -256,16 +243,15 @@ function setupModal() {
 
   // Gallery carousel modal
   window._openGallery = (items, startIndex) => {
+    cancelPendingImages()
     lastFocusedElement = document.activeElement
     playlist = items
     playlistIndex = startIndex
-    _idlePreloaded = new Set() // fresh session — clear any prior prefetch tracking
     modalContent?.classList.add('modal-carousel')
     modal.style.display = 'flex'
     if (prevBtn) prevBtn.style.display = 'flex'
     if (nextBtn) nextBtn.style.display = 'flex'
     showItem(playlistIndex, 0)
-    startIdlePrefetch(items, startIndex)
     // Move focus into the modal for keyboard/screen-reader users.
     // Focusing the backdrop (not .close) avoids a visible focus ring on open.
     modal.focus()
@@ -383,6 +369,7 @@ export async function navigate(path, pushState = true) {
 
   // Close any open modal before the content swap — modals live in index.html
   // outside #app so they persist across SPA navigations unless explicitly closed.
+  window._modalCleanup?.()
   const modal = document.getElementById('image-modal')
   if (modal) modal.style.display = 'none'
 

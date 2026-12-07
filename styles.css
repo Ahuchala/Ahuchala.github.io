@@ -1266,6 +1266,50 @@ html.dark-mode .modal .close:hover { background-color: rgba(255, 100, 100, 0.25)
   }
 }
 
+/* On phones the artwork stays above an independently scrollable description. */
+@media (max-width: 768px) {
+  .modal-content.modal-carousel {
+    box-sizing: border-box;
+    width: calc(100vw - 32px);
+    max-width: calc(100vw - 32px);
+    height: 88vh;
+    height: 88dvh;
+    max-height: 88vh;
+    max-height: 88dvh;
+    min-height: 0;
+    flex-direction: column;
+    gap: 16px;
+    padding: 64px 20px 20px;
+  }
+
+  .modal-content.modal-carousel #modal-image {
+    width: 100%;
+    max-width: 100%;
+    height: 36vh;
+    height: 36dvh;
+    max-height: 360px;
+  }
+
+  .modal-content.modal-carousel .modal-text {
+    min-height: 0;
+    max-width: 100%;
+    padding: 0;
+  }
+
+  /* Keep navigation beside the close control, clear of the art and title. */
+  .modal:has(.modal-carousel) .modal-arrow {
+    top: calc(6vh + 8px);
+    top: calc(6dvh + 8px);
+    transform: none;
+    width: 44px;
+    height: 44px;
+    border-radius: 8px;
+  }
+
+  .modal:has(.modal-carousel) .modal-prev { left: 28px; }
+  .modal:has(.modal-carousel) .modal-next { left: 80px; right: auto; }
+}
+
 /* Additional small screens styling */
 @media (max-width: 768px) {
   .hamburger-label {

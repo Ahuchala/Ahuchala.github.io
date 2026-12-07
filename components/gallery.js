@@ -3,6 +3,8 @@
 export const images = [
     {
       thumbnail: '/images/thumbnails/zetafunction.webp',
+      thumbnailWidth: 2048,
+      thumbnailHeight: 2048,
       full: '/images/gallery/zetafunction.webp',
       original: '/images/gallery/zetafunction.png',
       alt: 'Zeta Function',
@@ -18,7 +20,10 @@ export const images = [
     },
     {
       thumbnail: '/images/thumbnails/museum_small.webp',
+      thumbnailWidth: 500,
+      thumbnailHeight: 500,
       full: '/images/gallery/museum_small.webp',
+      mobile: '/images/gallery/mobile/museum_small.webp',
       original: '/images/gallery/museum_9k.png',
       alt: 'Museum 9k',
       title: 'Museum Submission',
@@ -37,7 +42,10 @@ export const images = [
     },
     {
       thumbnail: '/images/thumbnails/tile.webp',
+      thumbnailWidth: 500,
+      thumbnailHeight: 500,
       full: '/images/gallery/tile.PNG',
+      mobile: '/images/gallery/mobile/tile.webp',
       alt: 'Tile Pattern',
       title: 'Tile Pattern',
       description: /* html */`
@@ -48,7 +56,10 @@ export const images = [
     },
     {
       thumbnail: '/images/thumbnails/billion_center.webp',
+      thumbnailWidth: 500,
+      thumbnailHeight: 500,
       full: '/images/gallery/billion_center.png',
+      mobile: '/images/gallery/mobile/billion_center.webp',
       alt: 'Billion Center',
       title: 'Billion Center',
       description: /* html */`
@@ -61,6 +72,8 @@ export const images = [
     },
     {
       thumbnail: '/images/thumbnails/hex.webp',
+      thumbnailWidth: 500,
+      thumbnailHeight: 500,
       full: '/images/gallery/hex.png',
       alt: 'Cross Pattern',
       title: 'Cross Pattern',
@@ -71,6 +84,8 @@ export const images = [
     },
     {
       thumbnail: '/images/thumbnails/broken.webp',
+      thumbnailWidth: 500,
+      thumbnailHeight: 500,
       full: '/images/gallery/broken.png',
       alt: 'Race Condition',
       title: 'Race Condition',
@@ -82,6 +97,8 @@ export const images = [
     },
     {
       thumbnail: '/images/thumbnails/char2,5.webp',
+      thumbnailWidth: 500,
+      thumbnailHeight: 500,
       full: '/images/gallery/char2,5.webp',
       original: '/images/gallery/char2,5.png',
       alt: 'Char2,5',
@@ -97,7 +114,10 @@ export const images = [
     },
     {
       thumbnail: '/images/thumbnails/julia.webp',
+      thumbnailWidth: 500,
+      thumbnailHeight: 500,
       full: '/images/gallery/julia.webp',
+      mobile: '/images/gallery/mobile/julia.webp',
       original: '/images/gallery/julia.png',
       alt: 'Julia',
       title: 'Julia Set',
@@ -107,6 +127,8 @@ export const images = [
     },
     {
       thumbnail: '/images/thumbnails/creepymagnet.webp',
+      thumbnailWidth: 500,
+      thumbnailHeight: 500,
       full: '/images/gallery/creepymagnet.png',
       alt: 'Creepy Magnet',
       title: 'Creepy Magnet',
@@ -120,6 +142,8 @@ export const images = [
     },
     {
       thumbnail: '/images/thumbnails/husky.webp',
+      thumbnailWidth: 500,
+      thumbnailHeight: 500,
       full: '/images/gallery/husky.png',
       alt: 'Husky',
       title: 'Husky Pattern',
@@ -129,6 +153,8 @@ export const images = [
     },
     {
       thumbnail: '/images/thumbnails/inverse_constant.webp',
+      thumbnailWidth: 500,
+      thumbnailHeight: 500,
       full: '/images/gallery/inverse_constant.webp',
       original: '/images/gallery/inverse_constant.png',
       alt: 'Inverse Constant',
@@ -139,6 +165,8 @@ export const images = [
     },
     {
       thumbnail: '/images/thumbnails/ising.webp',
+      thumbnailWidth: 500,
+      thumbnailHeight: 500,
       full: '/images/gallery/ising.png',
       alt: 'Ising',
       title: 'Ising Model',
@@ -148,7 +176,10 @@ export const images = [
     },
     {
       thumbnail: '/images/thumbnails/cracked.webp',
+      thumbnailWidth: 500,
+      thumbnailHeight: 500,
       full: '/images/gallery/cracked.webp',
+      mobile: '/images/gallery/mobile/cracked.webp',
       original: '/images/gallery/cracked.PNG',
       alt: 'Cracked',
       title: 'Cracked Glass',
@@ -160,7 +191,10 @@ export const images = [
     },
     {
       thumbnail: '/images/thumbnails/julia_3.webp',
+      thumbnailWidth: 500,
+      thumbnailHeight: 500,
       full: '/images/gallery/julia_3.webp',
+      mobile: '/images/gallery/mobile/julia_3.webp',
       original: '/images/gallery/julia_3.PNG',
       alt: 'Julia 3',
       title: 'Julia Variant',
@@ -170,6 +204,8 @@ export const images = [
     },
     {
       thumbnail: '/images/thumbnails/tile2.webp',
+      thumbnailWidth: 500,
+      thumbnailHeight: 500,
       full: '/images/gallery/tile2.PNG',
       alt: 'Tile Pattern 2',
       title: 'Tile Pattern II',
@@ -179,6 +215,8 @@ export const images = [
     },
     {
       thumbnail: '/images/thumbnails/knight31.webp',
+      thumbnailWidth: 500,
+      thumbnailHeight: 500,
       full: '/images/gallery/knight31.webp',
       original: '/images/gallery/knight31.PNG',
       alt: 'Knight31',
@@ -190,7 +228,10 @@ export const images = [
     },
     {
       thumbnail: '/images/thumbnails/sand23_3k.webp',
+      thumbnailWidth: 500,
+      thumbnailHeight: 500,
       full: '/images/gallery/sand23_3k.png',
+      mobile: '/images/gallery/mobile/sand23_3k.webp',
       alt: 'Sand 3k',
       title: 'Sand 3k',
       description: /* html */`
@@ -199,7 +240,10 @@ export const images = [
     },
     {
       thumbnail: '/images/thumbnails/inverse_wp.webp',
+      thumbnailWidth: 500,
+      thumbnailHeight: 500,
       full: '/images/gallery/inverse_wp.webp',
+      mobile: '/images/gallery/mobile/inverse_wp.webp',
       original: '/images/gallery/inverse_wp.png',
       alt: 'Weierstrass Inverse',
       title: 'Weierstrass',
@@ -212,6 +256,8 @@ export const images = [
     },
     {
       thumbnail: '/images/thumbnails/colormap2.webp',
+      thumbnailWidth: 500,
+      thumbnailHeight: 500,
       full: '/images/gallery/colormap2.webp',
       original: '/images/gallery/colormap2.png',
       alt: 'Knight\'s Domination',
@@ -224,6 +270,8 @@ export const images = [
     },
     {
       thumbnail: '/images/thumbnails/lattice_weierstrass.webp',
+      thumbnailWidth: 500,
+      thumbnailHeight: 499,
       full: '/images/gallery/lattice_weierstrass.webp',
       original: '/images/gallery/lattice_weierstrass.png',
       alt: 'Weierstrass Lattice',
@@ -237,6 +285,8 @@ export const images = [
     },
     {
       thumbnail: '/images/thumbnails/theta_4.webp',
+      thumbnailWidth: 500,
+      thumbnailHeight: 500,
       full: '/images/gallery/theta_4.webp',
       original: '/images/gallery/theta_4.png',
       alt: 'Theta 4',
@@ -250,7 +300,10 @@ export const images = [
     },
     {
       thumbnail: '/images/thumbnails/graphene.webp',
+      thumbnailWidth: 500,
+      thumbnailHeight: 333,
       full: '/images/gallery/graphene.webp',
+      mobile: '/images/gallery/mobile/graphene.webp',
       original: '/images/gallery/graphene.png',
       alt: 'Graphene',
       title: 'Graphene',

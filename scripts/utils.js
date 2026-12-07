@@ -16,3 +16,17 @@ export function prefetchImage(href) {
   link.href = href
   document.head.appendChild(link)
 }
+
+// Avoid speculative artwork downloads on touch devices and constrained links.
+export function canPrefetchImages() {
+  const connection = navigator.connection
+  return window.matchMedia('(hover: hover) and (pointer: fine)').matches &&
+    !connection?.saveData &&
+    !['slow-2g', '2g', '3g'].includes(connection?.effectiveType)
+}
+
+export function galleryImageSource(item) {
+  return window.matchMedia('(max-width: 768px)').matches
+    ? (item.mobile || item.full)
+    : item.full
+}

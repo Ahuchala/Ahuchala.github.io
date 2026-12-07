@@ -1,8 +1,9 @@
 import { images } from '/components/gallery.js'
-import { prefetchImage } from '/scripts/utils.js'
+import { prefetchImage, canPrefetchImages, galleryImageSource } from '/scripts/utils.js'
 
 export function prefetch() {
-  images.forEach(({ thumbnail }) => prefetchImage(thumbnail))
+  if (!canPrefetchImages()) return
+  images.slice(0, 4).forEach(({ thumbnail }) => prefetchImage(thumbnail))
 }
 
 export function render() {
@@ -20,7 +21,23 @@ export function init() {
   const gallery = document.getElementById('gallery-grid')
   if (!gallery) return
 
-  images.forEach(({ thumbnail, full, alt, title, description }, index) => {
+  // Assign URLs only near the viewport: some browsers request every dynamic
+  // thumbnail before the grid's initial layout has settled.
+  const observer = typeof IntersectionObserver === 'undefined' ? null : new IntersectionObserver(entries => {
+    for (const { target, isIntersecting } of entries) {
+      if (!isIntersecting) continue
+      target.src = target.dataset.src
+      delete target.dataset.src
+      observer.unobserve(target)
+    }
+  }, { rootMargin: '800px' })
+  const hoverTimers = new Set()
+  window._pageCleanup = () => {
+    observer?.disconnect()
+    hoverTimers.forEach(clearTimeout)
+  }
+
+  images.forEach(({ thumbnail, thumbnailWidth, thumbnailHeight, alt, title }, index) => {
     const wrapper = document.createElement('div')
     wrapper.className = 'gallery-item'
 
@@ -29,20 +46,33 @@ export function init() {
     titleEl.innerHTML = title
 
     const img = document.createElement('img')
-    img.src = thumbnail
     img.alt = alt
     img.loading = 'lazy'
     img.decoding = 'async'
+    img.width = thumbnailWidth
+    img.height = thumbnailHeight
+    img.style.height = 'auto'
+    img.style.aspectRatio = `${thumbnailWidth} / ${thumbnailHeight}`
+    if (observer) img.dataset.src = thumbnail
+    else img.src = thumbnail
     img.onerror = () => { img.style.display = 'none'; wrapper.classList.add('img-error') }
 
     const btn = document.createElement('button')
     btn.className = 'img-btn'
+    btn.style.width = '100%'
     btn.setAttribute('aria-label', `Open ${title}`)
     let preloaded = false
     btn.addEventListener('mouseenter', () => {
-      if (preloaded) return
-      const t = setTimeout(() => { preloaded = true; const p = new Image(); p.fetchPriority = 'low'; p.src = images[index].full }, 150)
-      btn.addEventListener('mouseleave', () => clearTimeout(t), { once: true })
+      if (preloaded || !canPrefetchImages()) return
+      const t = setTimeout(() => {
+        hoverTimers.delete(t)
+        preloaded = true
+        const p = new Image()
+        p.fetchPriority = 'low'
+        p.src = galleryImageSource(images[index])
+      }, 150)
+      hoverTimers.add(t)
+      btn.addEventListener('mouseleave', () => { clearTimeout(t); hoverTimers.delete(t) }, { once: true })
     })
     btn.addEventListener('click', () => window._openGallery?.(images, index))
     btn.appendChild(img)
@@ -50,6 +80,7 @@ export function init() {
     wrapper.appendChild(titleEl)
     wrapper.appendChild(btn)
     gallery.appendChild(wrapper)
+    observer?.observe(img)
   })
 
   // If a specific item was requested (e.g. from the home page museum modal link),
